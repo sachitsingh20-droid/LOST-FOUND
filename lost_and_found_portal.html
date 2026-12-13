@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lost & Found Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & BASE ───────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1f2e;
+  --paper:#f5f0e8;
+  --cream:#fdf9f2;
+  --red:#c0392b;
+  --red-dark:#922b21;
+  --teal:#0d7377;
+  --teal-light:#14a085;
+  --amber:#e67e22;
+  --green:#1e8449;
+  --border:#d5cfc3;
+  --muted:#7a7268;
+  --card:#ffffff;
+  --shadow:0 4px 24px rgba(26,31,46,.10);
+  --shadow-sm:0 2px 8px rgba(26,31,46,.07);
+  --radius:14px;
+  --radius-sm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'DM Serif Display',serif}
+
+/* ── SCREENS ────────────────────────────────────────── */
+.screen{display:none;min-height:100vh;animation:fadeIn .35s ease}
+.screen.active{display:flex}
+#login-screen,#register-screen{
+  display:flex;position:fixed;inset:0;z-index:40;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .28s ease,visibility 0s linear .28s;
+}
+#login-screen.active,#register-screen.active{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity .28s ease,visibility 0s;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── AUTH SCREENS ──────────────────────────────────── */
+.leaf-auth{
+  position:relative;display:flex;justify-content:center;align-items:center;
+  width:100%;min-height:100vh;overflow:hidden;
+}
+.leaf-auth img{display:block}
+.leaf-auth-bg,
+.leaf-auth-trees,
+.leaf-auth-girl{
+  position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+}
+.leaf-auth-trees{z-index:3}
+.leaf-auth-bg{z-index:0}
+.leaf-auth-girl{
+  z-index:2;object-fit:contain;object-position:center bottom;
+  transform-origin:center center;animation:rideGirl 12s linear infinite;
+  width:38%;height:38%;left:31%;top:37%;
+}
+.leaf-auth-leaves{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+}
+.leaf-auth-leaves .set{
+  position:absolute;inset:0;
+}
+.leaf-auth-leaves .set div{
+  position:absolute;display:block;
+}
+.leaf-auth-leaves .set div img{
+  width:42px;height:auto;
+}
+.leaf-auth-leaves .set div:nth-child(1){left:20%;animation:fallLeaf 20s linear infinite}
+.leaf-auth-leaves .set div:nth-child(2){left:50%;animation:fallLeaf 14s linear infinite}
+.leaf-auth-leaves .set div:nth-child(3){left:70%;animation:fallLeaf 12s linear infinite}
+.leaf-auth-leaves .set div:nth-child(4){left:5%;animation:fallLeaf 15s linear infinite}
+.leaf-auth-leaves .set div:nth-child(5){left:85%;animation:fallLeaf 18s linear infinite}
+.leaf-auth-leaves .set div:nth-child(6){left:90%;animation:fallLeaf 12s linear infinite}
+.leaf-auth-leaves .set div:nth-child(7){left:15%;animation:fallLeaf 14s linear infinite}
+.leaf-auth-leaves .set div:nth-child(8){left:60%;animation:fallLeaf 15s linear infinite}
+.leaf-auth-panel{
+  position:relative;z-index:4;width:min(520px,calc(100% - 32px));
+  padding:52px 44px;background:rgba(255,255,255,.25);backdrop-filter:blur(15px);
+  border:1px solid rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.5);
+  border-right:1px solid rgba(255,255,255,.5);border-radius:24px;
+  box-shadow:0 25px 50px rgba(0,0,0,.12);
+  opacity:0;transform:translateX(34px) scale(.985);
+  transition:opacity .42s ease,transform .46s ease;
+}
+.leaf-auth-panel.signup-panel{
+  max-width:500px !important;
+  padding:24px 28px 18px;
+}
+.signup-panel .leaf-auth-logo{
+  width:min(100%,180px);
+  margin:-6px auto 4px;
+}
+.signup-panel h2{
+  font-size:2rem;
+  margin-bottom:4px;
+}
+.signup-panel .sub{
+  margin-bottom:14px;
+}
+.signup-panel .field{
+  margin-bottom:12px;
+}
+.signup-panel .field-row{
+  gap:12px;
+}
+.signup-panel .field label{
+  margin-bottom:4px;
+  font-size:11px;
+}
+.signup-panel .field input,
+.signup-panel .field select{
+  padding:12px 16px;
+}
+.signup-panel .auth-submit{
+  margin-bottom:6px;
+  padding:13px 18px;
+}
+.signup-panel .group{
+  margin-top:2px;
+}
+.screen.active .leaf-auth-panel{opacity:1;transform:translateX(0) scale(1)}
+#register-screen .leaf-auth-panel{transform:translateX(-34px) scale(.985)}
+#register-screen.active .leaf-auth-panel{transform:translateX(0) scale(1)}
+.leaf-auth-panel h2{
+  width:100%;text-align:center;font-size:2.5rem;font-weight:600;
+  color:#8f2c24;margin-bottom:10px;font-family:'DM Sans',sans-serif;
+}
+.leaf-auth-logo{
+  display:block;width:min(100%,220px);margin:-8px auto 10px;
+  height:auto;object-fit:contain;
+}
+.leaf-auth-panel .sub{
+  text-align:center;color:#8f2c24;font-size:1rem;margin-bottom:24px;
+}
+.leaf-auth-panel .group{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.leaf-auth-panel .group a,
+.leaf-auth-panel .group button{
+  font-size:1rem;color:#8f2c24;font-weight:500;text-decoration:none;
+  background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;padding:0;
+}
+.leaf-auth-panel .group a:last-child,
+.leaf-auth-panel .group button:last-child{text-decoration:underline}
+@keyframes rideGirl{
+  0%{transform:translateX(calc(100% + 100vw))}
+  50%{transform:translateX(calc(-100% - 100vw))}
+  50.01%{transform:translateX(calc(-100% - 100vw)) rotateY(180deg)}
+  100%{transform:translateX(calc(100% + 100vw)) rotateY(180deg)}
+}
+@keyframes fallLeaf{
+  0%{opacity:0;top:-10%;transform:translateX(20px) rotate(0deg)}
+  10%{opacity:1}
+  20%{transform:translateX(-20px) rotate(45deg)}
+  40%{transform:translateX(-20px) rotate(90deg)}
+  60%{transform:translateX(20px) rotate(180deg)}
+  80%{transform:translateX(-20px) rotate(45deg)}
+  100%{top:110%;transform:translateX(20px) rotate(225deg)}
+}
+
+/* ── FORM ELEMENTS ──────────────────────────────────── */
+.field{margin-bottom:18px}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 16px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;
+  font-size:14px;color:var(--ink);background:white;outline:none;
+  transition:border .2s,box-shadow .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,115,119,.12);
+}
+.leaf-auth-panel .field label{color:#8f2c24;font-size:12px}
+.leaf-auth-panel .field input,
+.leaf-auth-panel .field select{
+  padding:15px 20px;outline:none;font-size:1.05rem;color:#8f2c24;
+  border-radius:6px;background:#fff;border:none;margin-bottom:6px;
+}
+.leaf-auth-panel .field input:focus,
+.leaf-auth-panel .field select:focus{
+  border:none;box-shadow:0 0 0 2px rgba(143,44,36,.18);
+}
+.leaf-auth-panel .field input::placeholder{color:#8f2c24}
+.field textarea{resize:vertical;min-height:90px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--radius-sm);border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  transition:all .2s;text-decoration:none;
+}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:#2c3454;transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-teal{background:var(--teal);color:white}
+.btn-teal:hover{background:var(--teal-light);transform:translateY(-1px)}
+.btn-red{background:var(--red);color:white}
+.btn-red:hover{background:var(--red-dark)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--ink);background:var(--paper)}
+.btn-green{background:var(--green);color:white}
+.btn-amber{background:var(--amber);color:white}
+.btn-sm{padding:7px 14px;font-size:13px;border-radius:6px}
+.btn-full{width:100%}
+.btn-link{background:none;border:none;color:var(--teal);cursor:pointer;font-size:14px;font-weight:500;padding:0;text-decoration:underline}
+.leaf-auth-panel .auth-submit{
+  width:100%;padding:15px 20px;border-radius:6px;border:none;outline:none;
+  background:#8f2c24;color:#fff;cursor:pointer;font-size:1.1rem;font-weight:500;
+  transition:.4s;margin-bottom:10px;
+}
+.leaf-auth-panel .auth-submit:hover{background:#d64c42;transform:none;box-shadow:none}
+
+/* ── APP SHELL ───────────────────────────────────────── */
+#app-screen{flex-direction:column}
+.topbar{
+  height:60px;background:var(--ink);color:var(--paper);
+  display:flex;align-items:center;padding:0 28px;gap:20px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+.topbar-logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--paper);margin-right:auto}
+.topbar-logo span{color:#67d7db}
+.topbar-user{font-size:13px;color:#b8b0a4}
+.topbar-user strong{color:var(--paper)}
+.notif-btn{
+  position:relative;background:rgba(255,255,255,.1);
+  border:none;color:var(--paper);padding:8px 12px;
+  border-radius:var(--radius-sm);cursor:pointer;font-size:18px;
+  transition:background .2s;
+}
+.notif-btn:hover{background:rgba(255,255,255,.18)}
+.badge{
+  position:absolute;top:-4px;right:-4px;background:var(--red);
+  color:white;font-size:10px;font-weight:700;width:18px;height:18px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.badge.hidden{display:none}
+.topbar-logout{background:rgba(192,57,43,.3);border:none;color:#f5c0bc;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:background .2s}
+.topbar-logout:hover{background:rgba(192,57,43,.5)}
+
+/* ── LAYOUT ──────────────────────────────────────────── */
+.app-body{display:flex;flex:1;overflow:hidden}
+.sidebar{
+  width:220px;background:var(--cream);border-right:1px solid var(--border);
+  padding:24px 12px;display:flex;flex-direction:column;gap:4px;
+  overflow-y:auto;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-radius:var(--radius-sm);cursor:pointer;font-size:14px;
+  font-weight:500;color:var(--muted);border:none;background:transparent;
+  width:100%;text-align:left;transition:all .15s;
+}
+.nav-item:hover{background:var(--border);color:var(--ink)}
+.nav-item.active{background:var(--ink);color:var(--paper)}
+.nav-item .icon{font-size:17px;width:22px;text-align:center}
+.nav-divider{height:1px;background:var(--border);margin:8px 0}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 14px}
+
+.main-content{flex:1;overflow-y:auto;padding:32px 36px;background:var(--paper)}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .3s ease}
+
+/* ── DASHBOARD ───────────────────────────────────────── */
+.page-header{margin-bottom:28px}
+.page-header h2{font-size:32px;margin-bottom:4px}
+.page-header p{color:var(--muted);font-size:15px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{
+  background:var(--card);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.stat-card.red::before{background:var(--red)}
+.stat-card.teal::before{background:var(--teal)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.green::before{background:var(--green)}
+.stat-num{font-family:'DM Serif Display',serif;font-size:42px;line-height:1;margin-bottom:4px}
+.stat-label{font-size:13px;color:var(--muted);font-weight:500}
+.stat-icon{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:36px;opacity:.15}
+
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px}
+.qa-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:20px 18px;cursor:pointer;
+  transition:all .2s;text-align:left;
+}
+.qa-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qa-card .qa-icon{font-size:28px;margin-bottom:10px}
+.qa-card .qa-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.qa-card .qa-sub{font-size:12px;color:var(--muted)}
+
+/* ── CARDS / TABLE ───────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-head h3{font-size:18px}
+
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.item-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:all .2s;
+}
+.item-card:hover{border-color:var(--teal);transform:translateY(-3px);box-shadow:var(--shadow)}
+.item-img{
+  height:140px;background:linear-gradient(135deg,#e8e0d4,#d5cfc3);
+  display:flex;align-items:center;justify-content:center;font-size:48px;
+}
+.item-body{padding:16px}
+.item-name{font-size:15px;font-weight:600;margin-bottom:4px}
+.item-meta{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;flex-direction:column;gap:3px}
+.item-meta span{display:flex;align-items:center;gap:5px}
+.item-foot{display:flex;align-items:center;justify-content:space-between}
+
+/* ── BADGES / TAGS ───────────────────────────────────── */
+.badge-status{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+  border-radius:999px;font-size:11px;font-weight:600;
+}
+.badge-active{background:#fff3cd;color:#856404}
+.badge-matched{background:#cce5ff;color:#004085}
+.badge-claimed{background:#d4edda;color:#155724}
+.badge-unclaimed{background:#fff3cd;color:#856404}
+.badge-pending{background:#fff3cd;color:#856404}
+.badge-approved{background:#d4edda;color:#155724}
+.badge-rejected{background:#f8d7da;color:#721c24}
+
+/* ── SEARCH / FILTERS ────────────────────────────────── */
+.filter-bar{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap;align-items:center}
+.search-box{
+  flex:1;min-width:220px;display:flex;align-items:center;
+  background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:0 14px;gap:8px;
+}
+.search-box input{border:none;outline:none;font-size:14px;padding:10px 0;width:100%;font-family:'DM Sans',sans-serif}
+.search-icon{color:var(--muted);font-size:16px}
+.filter-bar select{
+  padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:13px;font-family:'DM Sans',sans-serif;background:white;color:var(--ink);outline:none;
+}
+.filter-bar select:focus{border-color:var(--teal)}
+
+/* ── TABS ────────────────────────────────────────────── */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:24px}
+.tab{
+  padding:10px 22px;font-size:14px;font-weight:600;cursor:pointer;
+  border:none;background:transparent;color:var(--muted);
+  border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;
+}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.tab:hover:not(.active){color:var(--ink)}
+
+/* ── TABLE ───────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--border)}
+tbody tr{border-bottom:1px solid #f0ece5;transition:background .15s}
+tbody tr:hover{background:#fdfaf5}
+tbody td{padding:12px 14px;vertical-align:middle}
+tbody td:last-child{display:flex;gap:8px;align-items:center}
+
+/* ── MODAL ───────────────────────────────────────────── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(26,31,46,.55);
+  z-index:1000;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-overlay.open{display:flex;animation:fadeIn .25s ease}
+.modal{
+  background:var(--cream);border-radius:var(--radius);padding:36px;
+  width:100%;max-width:520px;max-height:90vh;overflow-y:auto;
+  position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.modal h2{font-size:26px;margin-bottom:6px}
+.modal .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.modal-close{
+  position:absolute;top:16px;right:16px;background:var(--border);
+  border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;
+  font-size:18px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.modal-close:hover{background:#c0b9af}
+
+/* ── NOTIFICATIONS ───────────────────────────────────── */
+.notif-item{
+  display:flex;gap:14px;padding:16px;border-radius:var(--radius-sm);
+  margin-bottom:10px;border:1px solid var(--border);background:white;
+  align-items:flex-start;
+}
+.notif-item.unread{background:#fef9ec;border-color:#f0d080}
+.notif-dot{width:10px;height:10px;border-radius:50%;background:var(--amber);margin-top:5px;flex-shrink:0}
+.notif-dot.read{background:var(--border)}
+.notif-msg{font-size:14px;line-height:1.5;flex:1}
+.notif-time{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ── MESSAGES ────────────────────────────────────────── */
+.msg-layout{display:flex;gap:0;height:calc(100vh - 120px);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:white}
+.msg-sidebar{width:240px;border-right:1px solid var(--border);overflow-y:auto}
+.msg-convo{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  cursor:pointer;border-bottom:1px solid #f0ece5;transition:background .15s;
+}
+.msg-convo:hover,.msg-convo.active{background:#f5f0e8}
+.msg-avatar{
+  width:40px;height:40px;border-radius:50%;background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:700;font-size:15px;flex-shrink:0;
+}
+.msg-convo-info .name{font-size:14px;font-weight:600}
+.msg-convo-info .preview{font-size:12px;color:var(--muted);margin-top:2px}
+.msg-main{flex:1;display:flex;flex-direction:column}
+.msg-header{padding:14px 18px;border-bottom:1px solid var(--border);font-weight:600}
+.msg-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.bubble{
+  max-width:70%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;
+}
+.bubble.me{background:var(--ink);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+.bubble.them{background:#f0ece5;color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble-time{font-size:10px;opacity:.6;margin-top:4px}
+.msg-input-row{
+  padding:14px 16px;border-top:1px solid var(--border);
+  display:flex;gap:10px;align-items:center;
+}
+.msg-input-row input{
+  flex:1;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 14px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;
+}
+.msg-input-row input:focus{border-color:var(--teal)}
+
+/* ── ADMIN PANEL ─────────────────────────────────────── */
+.admin-stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
+.admin-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center}
+.admin-stat .num{font-family:'DM Serif Display',serif;font-size:34px}
+.admin-stat .lbl{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+
+/* ── FORM UPLOAD ─────────────────────────────────────── */
+.upload-area{
+  border:2px dashed var(--border);border-radius:var(--radius-sm);
+  padding:28px;text-align:center;cursor:pointer;transition:all .2s;
+  background:#fdfaf5;
+}
+.upload-area:hover{border-color:var(--teal);background:#f0f9f9}
+.upload-area .upload-icon{font-size:36px;margin-bottom:8px}
+.upload-area p{font-size:13px;color:var(--muted)}
+
+/* ── EMPTY STATE ─────────────────────────────────────── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .empty-icon{font-size:54px;margin-bottom:14px}
+.empty-state h3{font-size:20px;color:var(--ink);margin-bottom:6px}
+.empty-state p{font-size:14px}
+
+/* ── ALERTS ──────────────────────────────────────────── */
+.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:14px;margin-bottom:16px;display:none}
+.alert.show{display:block}
+.alert-error{background:#fde8e8;color:#7b1a1a;border:1px solid #f5b8b8}
+.alert-success{background:#d9f2e3;color:#155724;border:1px solid #a3d9b5}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:900px){
+  #login-screen,#register-screen{position:fixed}
+  .leaf-auth-panel{padding:36px 22px}
+  .leaf-auth-girl{width:32%;height:32%;left:50%;top:auto;bottom:16%;transform:translateX(-50%);animation:none}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .admin-stat-row{grid-template-columns:1fr 1fr}
+  .sidebar{width:60px;padding:12px 6px}
+  .nav-item span:not(.icon){display:none}
+  .nav-label{display:none}
+  .main-content{padding:20px}
+}
+
+/* ── TOAST ───────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:28px;right:28px;padding:14px 20px;
+  border-radius:var(--radius-sm);font-size:14px;font-weight:500;
+  color:white;z-index:9999;box-shadow:var(--shadow);
+  transform:translateY(80px);opacity:0;transition:all .3s ease;pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.toast-success{background:var(--green)}
+#toast.toast-error{background:var(--red)}
+#toast.toast-info{background:var(--teal)}
+</style>
+</head>
+<body>
+
+<!-- ══ TOAST ══════════════════════════════════════════════ -->
+<div id="toast"></div>
+
+<!-- ══ LOGIN SCREEN ═══════════════════════════════════════ -->
+<!-- LOGIN SCREEN -->
+<div class="screen active" id="login-screen">
+  <section class="leaf-auth">
+    <div class="leaf-auth-leaves">
+      <div class="set">
+        <div><img src="auth-assets/leaf_01.png" alt=""></div>
+        <div><img src="auth-assets/leaf_02.png" alt=""></div>
+        <div><img src="auth-assets/leaf_03.png" alt=""></div>
+        <div><img src="auth-assets/leaf_04.png" alt=""></div>
+        <div><img src="auth-assets/leaf_01.png" alt=""></div>
+        <div><img src="auth-assets/leaf_02.png" alt=""></div>
+        <div><img src="auth-assets/leaf_03.png" alt=""></div>
+        <div><img src="auth-assets/leaf_04.png" alt=""></div>
+      </div>
+    </div>
+    <img src="auth-assets/bg.jpg" class="leaf-auth-bg" alt="">
+    <img src="auth-assets/girl.png" class="leaf-auth-girl" alt="">
+    <img src="auth-assets/trees.png" class="leaf-auth-trees" alt="">
+    <div class="leaf-auth-panel">
+      <img src="auth-assets/agvaiet-logo.png" class="leaf-auth-logo" alt="Agvaiet">
+      <h2>Sign In</h2>
+      <p class="sub">Access your lost and found account</p>
+      <div id="login-alert" class="alert alert-error"></div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@college.edu"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password"/>
+      </div>
+      <button class="auth-submit" onclick="doLogin()">Login</button>
+      <div class="group">
+        <a href="#" onclick="return false;">Forget Password</a>
+        <button onclick="goTo('register-screen')">Signup</button>
+      </div>
+      <div style="margin-top:18px;padding:14px;background:rgba(255,255,255,.45);border-radius:12px;font-size:12px;color:#8f2c24">
+        <strong>Demo credentials:</strong><br>
+        Admin access is configured by the project administrator.
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- REGISTER SCREEN -->
+<div class="screen" id="register-screen">
+  <section class="leaf-auth">
+    <div class="leaf-auth-leaves">
+      <div class="set">
+        <div><img src="auth-assets/leaf_01.png" alt=""></div>
+        <div><img src="auth-assets/leaf_02.png" alt=""></div>
+        <div><img src="auth-assets/leaf_03.png" alt=""></div>
+        <div><img src="auth-assets/leaf_04.png" alt=""></div>
+        <div><img src="auth-assets/leaf_01.png" alt=""></div>
+        <div><img src="auth-assets/leaf_02.png" alt=""></div>
+        <div><img src="auth-assets/leaf_03.png" alt=""></div>
+        <div><img src="auth-assets/leaf_04.png" alt=""></div>
+      </div>
+    </div>
+    <img src="auth-assets/bg.jpg" class="leaf-auth-bg" alt="">
+    <img src="auth-assets/girl.png" class="leaf-auth-girl" alt="">
+    <img src="auth-assets/trees.png" class="leaf-auth-trees" alt="">
+    <div class="leaf-auth-panel signup-panel">
+      <img src="auth-assets/agvaiet-logo.png" class="leaf-auth-logo" alt="Agvaiet">
+      <h2>Signup</h2>
+      <p class="sub">Create your account</p>
+      <div id="reg-alert" class="alert alert-error"></div>
+      <div id="reg-success" class="alert alert-success"></div>
+      <div class="field-row">
+        <div class="field"><label>Full Name</label><input id="r-name" placeholder="Demo Student"/></div>
+        <div class="field"><label>Roll Number</label><input id="r-roll" placeholder="CS21B042"/></div>
+      </div>
+      <div class="field"><label>Email Address</label><input type="email" id="r-email" placeholder="student@example.invalid"/></div>
+      <div class="field-row">
+        <div class="field"><label>Phone</label><input id="r-phone" placeholder="9876543210"/></div>
+        <div class="field">
+          <label>Department</label>
+          <select id="r-dept">
+            <option value="">Select dept.</option>
+            <option>Computer Science</option><option>Electronics</option>
+            <option>Mechanical</option><option>Civil</option>
+            <option>MBA</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <select id="r-role">
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+        </select>
+      </div>
+      <div class="field"><label>Password</label><input type="password" id="r-pass" placeholder="Min. 6 characters"/></div>
+      <button class="auth-submit" onclick="doRegister()">Create Account</button>
+      <div class="group">
+        <a href="#" onclick="return false;">Portal Access</a>
+        <button onclick="goTo('login-screen')">Sign In</button>
+      </div>
+    </div>
+  </section>
+</div>
+<!-- ══ MAIN APP SCREEN ════════════════════════════════════ -->
+<div class="screen" id="app-screen">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <span class="topbar-logo">🔍 Lost &amp; Found <span>Portal</span></span>
+    <span class="topbar-user" id="topbar-user">Welcome, <strong>User</strong></span>
+    <button class="notif-btn" onclick="navTo('notifications')">
+      🔔 <span class="badge" id="notif-badge">3</span>
+    </button>
+    <button class="topbar-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <span class="nav-label">Main</span>
+      <button class="nav-item active" id="nav-dashboard" onclick="navTo('dashboard')">
+        <span class="icon">🏠</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" id="nav-browse" onclick="navTo('browse')">
+        <span class="icon">🔎</span><span>Browse Items</span>
+      </button>
+      <button class="nav-item" id="nav-my-items" onclick="navTo('my-items')">
+        <span class="icon">📋</span><span>My Items</span>
+      </button>
+
+      <div class="nav-divider"></div>
+      <span class="nav-label">Report</span>
+      <button class="nav-item" id="nav-report-lost" onclick="navTo('report-lost')">
+        <span class="icon">🚨</span><span>Report Lost</span>
+      </button>
+      <button class="nav-item" id="nav-report-found" onclick="navTo('report-found')">
+        <span class="icon">✅</span><span>Report Found</span>
+      </button>
+
+      <div class="nav-divider"></div>
+      <span class="nav-label">Connect</span>
+      <button class="nav-item" id="nav-messages" onclick="navTo('messages')">
+        <span class="icon">💬</span><span>Messages</span>
+      </button>
+      <button class="nav-item" id="nav-notifications" onclick="navTo('notifications')">
+        <span class="icon">🔔</span><span>Notifications</span>
+      </button>
+
+      <div class="nav-divider" id="admin-divider" style="display:none"></div>
+      <button class="nav-item" id="nav-admin" style="display:none" onclick="navTo('admin')">
+        <span class="icon">⚙️</span><span>Admin Panel</span>
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- ── DASHBOARD PAGE ─────────────────────── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2 id="dash-greeting">Good morning, Rahul 👋</h2>
+          <p>Here's what's happening on the portal today.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card red">
+            <div class="stat-num" id="stat-lost">4</div>
+            <div class="stat-label">My Lost Items</div>
+            <div class="stat-icon">🚨</div>
+          </div>
+          <div class="stat-card teal">
+            <div class="stat-num" id="stat-found">2</div>
+            <div class="stat-label">My Found Items</div>
+            <div class="stat-icon">✅</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-num" id="stat-claims">1</div>
+            <div class="stat-label">Pending Claims</div>
+            <div class="stat-icon">📝</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-num" id="stat-matches">3</div>
+            <div class="stat-label">Matches Found</div>
+            <div class="stat-icon">🎯</div>
+          </div>
+        </div>
+
+        <div class="page-header" style="margin-bottom:16px"><h2 style="font-size:22px">Quick Actions</h2></div>
+        <div class="quick-actions">
+          <div class="qa-card" onclick="navTo('report-lost')">
+            <div class="qa-icon">🚨</div>
+            <div class="qa-title">Report Lost Item</div>
+            <div class="qa-sub">File a new lost item report</div>
+          </div>
+          <div class="qa-card" onclick="navTo('report-found')">
+            <div class="qa-icon">✅</div>
+            <div class="qa-title">Report Found Item</div>
+            <div class="qa-sub">Submit something you found</div>
+          </div>
+          <div class="qa-card" onclick="navTo('browse')">
+            <div class="qa-icon">🔎</div>
+            <div class="qa-title">Browse All Items</div>
+            <div class="qa-sub">Search & filter portal items</div>
+          </div>
+          <div class="qa-card" onclick="navTo('my-items')">
+            <div class="qa-icon">📋</div>
+            <div class="qa-title">My Items</div>
+            <div class="qa-sub">View your reported items</div>
+          </div>
+          <div class="qa-card" onclick="navTo('messages')">
+            <div class="qa-icon">💬</div>
+            <div class="qa-title">Messages</div>
+            <div class="qa-sub">Chat with other users</div>
+          </div>
+          <div class="qa-card" onclick="navTo('notifications')">
+            <div class="qa-icon">🔔</div>
+            <div class="qa-title">Notifications</div>
+            <div class="qa-sub">3 unread notifications</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Matches</h3>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('browse')">View All</button>
+          </div>
+          <table>
+            <thead><tr><th>Lost Item</th><th>Found Item</th><th>Match %</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="recent-matches-tbody">
+              <tr><td>Black Laptop Bag</td><td>Dark Bag w/ Laptop</td><td><strong style="color:var(--green)">85%</strong></td><td><span class="badge-status badge-pending">Pending</span></td><td>Today, 2:30 PM</td></tr>
+              <tr><td>iPhone 13 (Black)</td><td>Black Smartphone</td><td><strong style="color:var(--green)">72%</strong></td><td><span class="badge-status badge-matched">Matched</span></td><td>Yesterday</td></tr>
+              <tr><td>Blue Water Bottle</td><td>Blue Sipper Bottle</td><td><strong style="color:var(--amber)">65%</strong></td><td><span class="badge-status badge-pending">Pending</span></td><td>2 days ago</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── BROWSE ITEMS PAGE ──────────────────── -->
+      <div class="page" id="page-browse">
+        <div class="page-header">
+          <h2>Browse Items</h2>
+          <p>Search through all reported lost & found items</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" id="browse-lost-tab-btn" onclick="switchTab(this,'browse-lost')">Lost Items (0)</button>
+          <button class="tab" id="browse-found-tab-btn" onclick="switchTab(this,'browse-found')">Found Items (0)</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input id="browse-search" placeholder="Search by item name, description..." oninput="filterItems()"/>
+          </div>
+          <select id="browse-category" onchange="filterItems()"><option>All Categories</option><option>Electronics</option><option>Bags</option><option>ID Cards</option><option>Books</option><option>Keys</option><option>Clothing</option><option>Other</option></select>
+          <select id="browse-location" onchange="filterItems()"><option>All Locations</option><option>Library</option><option>Canteen</option><option>Ground</option><option>Lab A</option><option>Lab B</option><option>Hostel</option><option>Main Gate</option></select>
+          <select id="browse-color" onchange="filterItems()"><option>All Colors</option><option>Black</option><option>White</option><option>Blue</option><option>Red</option><option>Brown</option></select>
+        </div>
+
+        <div id="browse-lost">
+          <div class="items-grid" id="lost-items-grid">
+            <!-- Lost item cards injected by JS -->
+          </div>
+        </div>
+        <div id="browse-found" style="display:none">
+          <div class="items-grid" id="found-items-grid">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORT LOST PAGE ───────────────────── -->
+      <div class="page" id="page-report-lost">
+        <div class="page-header">
+          <h2>Report Lost Item</h2>
+          <p>Provide as many details as possible to help find your item faster.</p>
+        </div>
+        <div class="card" style="max-width:680px">
+          <div id="lost-alert" class="alert alert-error"></div>
+          <div class="field-row">
+            <div class="field"><label>Item Name *</label><input id="l-name" placeholder="e.g. Black HP Laptop"/></div>
+            <div class="field">
+              <label>Category *</label>
+              <select id="l-cat">
+                <option value="">Select category</option>
+                <option>Electronics</option><option>Bags</option><option>ID Cards</option>
+                <option>Books</option><option>Stationery</option><option>Keys</option>
+                <option>Clothing</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Color *</label><input id="l-color" placeholder="e.g. Black, Silver"/></div>
+            <div class="field"><label>Brand</label><input id="l-brand" placeholder="e.g. HP, Samsung"/></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Date Lost *</label><input type="date" id="l-date"/></div>
+            <div class="field">
+              <label>Location Lost *</label>
+              <select id="l-loc">
+                <option value="">Select location</option>
+                <option>Library</option><option>Canteen</option><option>Ground</option>
+                <option>Lab A</option><option>Lab B</option><option>Hostel</option>
+                <option>Main Gate</option><option>Classroom</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Description *</label>
+            <textarea id="l-desc" placeholder="Describe the item in detail — serial numbers, stickers, unique marks, what was inside, etc."></textarea>
+          </div>
+          <div class="field">
+            <label>Upload Image (optional)</label>
+            <div class="upload-area" onclick="document.getElementById('l-img').click()">
+              <div class="upload-icon">📷</div>
+              <p>Click to upload a photo of the item</p>
+              <p style="font-size:11px;margin-top:4px">JPG, PNG up to 5MB</p>
+              <input type="file" id="l-img" accept="image/*" style="display:none" onchange="previewImg(this,'l-preview')"/>
+            </div>
+            <img id="l-preview" style="display:none;max-height:120px;margin-top:10px;border-radius:8px;border:1px solid var(--border)"/>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <button class="btn btn-primary" onclick="submitLost()">Submit Report 🚨</button>
+            <button class="btn btn-ghost" onclick="navTo('dashboard')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORT FOUND PAGE ──────────────────── -->
+      <div class="page" id="page-report-found">
+        <div class="page-header">
+          <h2>Report Found Item</h2>
+          <p>You found something? Let us help reunite it with its owner!</p>
+        </div>
+        <div class="card" style="max-width:680px">
+          <div id="found-alert" class="alert alert-error"></div>
+          <div class="field-row">
+            <div class="field"><label>Item Name *</label><input id="f-name" placeholder="e.g. Blue Denim Jacket"/></div>
+            <div class="field">
+              <label>Category *</label>
+              <select id="f-cat">
+                <option value="">Select category</option>
+                <option>Electronics</option><option>Bags</option><option>ID Cards</option>
+                <option>Books</option><option>Stationery</option><option>Keys</option>
+                <option>Clothing</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Color *</label><input id="f-color" placeholder="e.g. Blue, Dark Blue"/></div>
+            <div class="field"><label>Brand</label><input id="f-brand" placeholder="e.g. Levi's"/></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Date Found *</label><input type="date" id="f-date"/></div>
+            <div class="field">
+              <label>Location Found *</label>
+              <select id="f-loc">
+                <option value="">Select location</option>
+                <option>Library</option><option>Canteen</option><option>Ground</option>
+                <option>Lab A</option><option>Lab B</option><option>Hostel</option>
+                <option>Main Gate</option><option>Classroom</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Description *</label>
+            <textarea id="f-desc" placeholder="Describe what you found — any identifiable features, condition, contents (if bag), etc."></textarea>
+          </div>
+          <div class="field">
+            <label>Upload Image (optional)</label>
+            <div class="upload-area" onclick="document.getElementById('f-img').click()">
+              <div class="upload-icon">📷</div>
+              <p>Click to upload a photo of the found item</p>
+              <input type="file" id="f-img" accept="image/*" style="display:none" onchange="previewImg(this,'f-preview')"/>
+            </div>
+            <img id="f-preview" style="display:none;max-height:120px;margin-top:10px;border-radius:8px;border:1px solid var(--border)"/>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <button class="btn btn-teal" onclick="submitFound()">Submit Report ✅</button>
+            <button class="btn btn-ghost" onclick="navTo('dashboard')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MY ITEMS PAGE ──────────────────────── -->
+      <div class="page" id="page-my-items">
+        <div class="page-header">
+          <h2>My Items</h2>
+          <p>All items you've reported on the portal</p>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'my-lost-tab')">🚨 My Lost Items</button>
+          <button class="tab" onclick="switchTab(this,'my-found-tab')">✅ My Found Items</button>
+        </div>
+        <div id="my-lost-tab">
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>Item</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="my-lost-tbody">
+                <tr><td>HP Laptop (Black)</td><td>Electronics</td><td>Library</td><td>Apr 12, 2025</td><td><span class="badge-status badge-matched">Matched</span></td><td><button class="btn btn-ghost btn-sm" onclick="openDetailModal('lost',1)">View</button><button class="btn btn-red btn-sm" onclick="deleteItem('lost',1)">Delete</button></td></tr>
+                <tr><td>Student ID Card</td><td>ID Cards</td><td>Canteen</td><td>Apr 10, 2025</td><td><span class="badge-status badge-active">Active</span></td><td><button class="btn btn-ghost btn-sm" onclick="openDetailModal('lost',2)">View</button><button class="btn btn-red btn-sm" onclick="deleteItem('lost',2)">Delete</button></td></tr>
+                <tr><td>Blue Water Bottle</td><td>Other</td><td>Ground</td><td>Apr 8, 2025</td><td><span class="badge-status badge-claimed">Claimed ✓</span></td><td><button class="btn btn-ghost btn-sm" onclick="openDetailModal('lost',3)">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="my-found-tab" style="display:none">
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>Item</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="my-found-tbody">
+                <tr><td>Black Wallet</td><td>Other</td><td>Canteen</td><td>Apr 15, 2025</td><td><span class="badge-status badge-unclaimed">Unclaimed</span></td><td><button class="btn btn-ghost btn-sm">View</button><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                <tr><td>Keys (Honda)</td><td>Keys</td><td>Hostel</td><td>Apr 14, 2025</td><td><span class="badge-status badge-matched">Matched</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTIFICATIONS PAGE ─────────────────── -->
+      <div class="page" id="page-notifications">
+        <div class="page-header">
+          <h2>Notifications</h2>
+          <p>Stay updated on matches, claims, and messages</p>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+          <button class="btn btn-ghost btn-sm" onclick="markAllRead()">✓ Mark All as Read</button>
+        </div>
+        <div id="notif-list">
+          <div class="notif-item unread">
+            <div class="notif-dot"></div>
+            <div style="flex:1">
+              <div class="notif-msg">🎯 <strong>Match Found!</strong> A possible match was found for your <em>HP Laptop (Black)</em>. Check the matches section.</div>
+              <div class="notif-time">Today, 3:45 PM</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="markRead(this)">Mark Read</button>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-dot"></div>
+            <div style="flex:1">
+              <div class="notif-msg">📝 Your claim for <em>Black Wallet</em> has been submitted. Admin will review it shortly.</div>
+              <div class="notif-time">Today, 1:20 PM</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="markRead(this)">Mark Read</button>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-dot"></div>
+            <div style="flex:1">
+              <div class="notif-msg">🎉 <strong>Claim Approved!</strong> Your claim for <em>Blue Water Bottle</em> has been approved by admin. Collect from Main Gate.</div>
+              <div class="notif-time">Yesterday, 5:00 PM</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="markRead(this)">Mark Read</button>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot read"></div>
+            <div style="flex:1">
+              <div class="notif-msg">💬 New message from <strong>Demo Student</strong> about your reported item.</div>
+              <div class="notif-time">Apr 14, 2025, 9:30 AM</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="visibility:hidden">Mark Read</button>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot read"></div>
+            <div style="flex:1">
+              <div class="notif-msg">✅ Your found item report for <em>Keys (Honda)</em> was successfully submitted.</div>
+              <div class="notif-time">Apr 14, 2025, 8:00 AM</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="visibility:hidden">Mark Read</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MESSAGES PAGE ──────────────────────── -->
+      <div class="page" id="page-messages">
+        <div class="page-header">
+          <h2>Messages</h2>
+          <p>Communicate directly with other users about items</p>
+        </div>
+        <div class="msg-layout">
+          <div class="msg-sidebar">
+            <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+              <input id="msg-search" style="width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif" placeholder="Search..." oninput="filterContacts()"/>
+            </div>
+            <div id="msg-convo-list"></div>
+          </div>
+          <div class="msg-main">
+            <div class="msg-header" id="msg-header">Select a registered user to start chatting</div>
+            <div class="msg-body" id="msg-body">
+              <div style="color:var(--muted)">No messages yet.</div>
+            </div>
+            <div class="msg-input-row">
+              <input id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+              <button class="btn btn-teal btn-sm" onclick="sendMsg()">Send →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN PANEL PAGE ───────────────────── -->
+      <div class="page" id="page-admin">
+        <div class="page-header">
+          <h2>⚙️ Admin Panel</h2>
+          <p>Manage claims, users, items, and view system logs</p>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'admin-stats-tab')">📊 Stats</button>
+          <button class="tab" onclick="switchTab(this,'admin-claims-tab')">📝 Claims</button>
+          <button class="tab" onclick="switchTab(this,'admin-users-tab')">👥 Users</button>
+          <button class="tab" onclick="switchTab(this,'admin-items-tab')">📦 All Items</button>
+          <button class="tab" onclick="switchTab(this,'admin-logs-tab')">🕒 Logs</button>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="admin-stats-tab">
+          <div class="admin-stat-row">
+            <div class="admin-stat"><div class="num" id="admin-stat-lost" style="color:var(--red)">0</div><div class="lbl">Total Lost Items</div></div>
+            <div class="admin-stat"><div class="num" id="admin-stat-found" style="color:var(--teal)">0</div><div class="lbl">Total Found Items</div></div>
+            <div class="admin-stat"><div class="num" id="admin-stat-matches" style="color:var(--green)">0</div><div class="lbl">Matches Made</div></div>
+            <div class="admin-stat"><div class="num" id="admin-stat-claims" style="color:var(--amber)">0</div><div class="lbl">Total Claims</div></div>
+            <div class="admin-stat" style="border:2px solid var(--red)">
+              <div class="num" id="admin-stat-pending" style="color:var(--red)">0</div>
+              <div class="lbl" style="color:var(--red);font-weight:600">⚠️ Pending Claims</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div class="card">
+              <div class="card-head"><h3>Recent Activity</h3></div>
+              <div id="admin-activity-list" style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:10px;align-items:center;font-size:13px"><span style="font-size:18px">🎯</span><div><strong>Match found</strong> — HP Laptop ↔ Black Laptop<br><span style="color:var(--muted)">2 minutes ago</span></div></div>
+                <div style="display:flex;gap:10px;align-items:center;font-size:13px"><span style="font-size:18px">📝</span><div><strong>New claim</strong> — Rahul claimed Black Wallet<br><span style="color:var(--muted)">1 hour ago</span></div></div>
+                <div style="display:flex;gap:10px;align-items:center;font-size:13px"><span style="font-size:18px">✅</span><div><strong>Claim approved</strong> — Blue Bottle returned<br><span style="color:var(--muted)">3 hours ago</span></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Items by Category</h3></div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>Electronics</span><div style="display:flex;align-items:center;gap:8px"><div style="height:8px;width:80px;background:var(--border);border-radius:4px"><div style="height:8px;width:60%;background:var(--teal);border-radius:4px"></div></div><span style="color:var(--muted)">8</span></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>Bags</span><div style="display:flex;align-items:center;gap:8px"><div style="height:8px;width:80px;background:var(--border);border-radius:4px"><div style="height:8px;width:40%;background:var(--amber);border-radius:4px"></div></div><span style="color:var(--muted)">5</span></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>ID Cards</span><div style="display:flex;align-items:center;gap:8px"><div style="height:8px;width:80px;background:var(--border);border-radius:4px"><div style="height:8px;width:30%;background:var(--red);border-radius:4px"></div></div><span style="color:var(--muted)">4</span></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>Keys</span><div style="display:flex;align-items:center;gap:8px"><div style="height:8px;width:80px;background:var(--border);border-radius:4px"><div style="height:8px;width:20%;background:var(--green);border-radius:4px"></div></div><span style="color:var(--muted)">3</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Claims Tab -->
+        <div id="admin-claims-tab" style="display:none">
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>#</th><th>Item</th><th>Claimed By</th><th>Proof</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admin-claims-tbody">
+                <tr>
+                  <td>#C001</td><td>Black Wallet</td><td>Demo Student (DEMO001)</td>
+                  <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Contains 3 cards and Honda key</td>
+                  <td>Apr 18, 2025</td>
+                  <td><span class="badge-status badge-pending">Pending</span></td>
+                  <td><button class="btn btn-green btn-sm" onclick="approveClaim(this)">Approve</button><button class="btn btn-red btn-sm" onclick="rejectClaim(this)">Reject</button></td>
+                </tr>
+                <tr>
+                  <td>#C002</td><td>iPhone 13</td><td>Demo Student (DEMO002)</td>
+                  <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Black case, crack on top-right corner</td>
+                  <td>Apr 17, 2025</td>
+                  <td><span class="badge-status badge-pending">Pending</span></td>
+                  <td><button class="btn btn-green btn-sm" onclick="approveClaim(this)">Approve</button><button class="btn btn-red btn-sm" onclick="rejectClaim(this)">Reject</button></td>
+                </tr>
+                <tr>
+                  <td>#C003</td><td>Blue Bottle</td><td>Karan Mehta (ME21B033)</td>
+                  <td>My name is written at the bottom</td>
+                  <td>Apr 15, 2025</td>
+                  <td><span class="badge-status badge-approved">Approved</span></td>
+                  <td><span style="font-size:13px;color:var(--muted)">—</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="admin-users-tab" style="display:none">
+          <div class="filter-bar">
+            <div class="search-box" style="max-width:300px"><span class="search-icon">🔍</span><input id="admin-user-search" placeholder="Search users..." oninput="filterAdminUsers()"/></div>
+            <select id="admin-user-role-filter" onchange="filterAdminUsers()"><option>All Roles</option><option>Student</option><option>Staff</option><option>Admin</option></select>
+          </div>
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Roll No</th><th>Department</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody id="admin-users-tbody">
+                <tr><td><strong>Demo Admin</strong></td><td>admin@example.invalid</td><td>DEMO000</td><td>Administration</td><td><span class="badge-status" style="background:#e8d5f5;color:#4a1478">Admin</span></td><td>Jan 1, 2025</td><td><span style="font-size:13px;color:var(--muted)">Protected</span></td></tr>
+                <tr><td>Demo Student</td><td>student@example.invalid</td><td>DEMO001</td><td>Computer Science</td><td><span class="badge-status badge-active">Student</span></td><td>Apr 1, 2025</td><td><button class="btn btn-ghost btn-sm">View Items</button><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                <tr><td>Demo Student</td><td>student2@example.invalid</td><td>DEMO002</td><td>Electronics</td><td><span class="badge-status badge-active">Student</span></td><td>Apr 5, 2025</td><td><button class="btn btn-ghost btn-sm">View Items</button><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                <tr><td>Demo Student</td><td>student3@example.invalid</td><td>DEMO003</td><td>Electronics</td><td><span class="badge-status badge-active">Student</span></td><td>Apr 8, 2025</td><td><button class="btn btn-ghost btn-sm">View Items</button><button class="btn btn-red btn-sm">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- All Items Tab -->
+        <div id="admin-items-tab" style="display:none">
+          <div class="tabs" style="margin-bottom:16px">
+            <button class="tab active" onclick="switchTab(this,'admin-lost-items')">🚨 Lost (24)</button>
+            <button class="tab" onclick="switchTab(this,'admin-found-items')">✅ Found (18)</button>
+          </div>
+          <div id="admin-lost-items">
+            <div class="filter-bar">
+              <div class="search-box"><span class="search-icon">🔍</span><input placeholder="Search items..."/></div>
+              <select><option>All Status</option><option>Active</option><option>Matched</option><option>Claimed</option></select>
+            </div>
+            <div class="card" style="padding:0">
+              <table>
+                <thead><tr><th>Item</th><th>Reported By</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="admin-lost-items-tbody">
+                  <tr><td>HP Laptop (Black)</td><td>Demo Student</td><td>Electronics</td><td>Library</td><td>Apr 12</td><td><span class="badge-status badge-matched">Matched</span></td><td><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                  <tr><td>Student ID Card</td><td>Demo Student</td><td>ID Cards</td><td>Canteen</td><td>Apr 10</td><td><span class="badge-status badge-active">Active</span></td><td><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                  <tr><td>AirPods Pro</td><td>Karan Mehta</td><td>Electronics</td><td>Lab A</td><td>Apr 9</td><td><span class="badge-status badge-active">Active</span></td><td><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="admin-found-items" style="display:none">
+            <div class="card" style="padding:0">
+              <table>
+                <thead><tr><th>Item</th><th>Reported By</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="admin-found-items-tbody">
+                  <tr><td>Black Wallet</td><td>Demo Student</td><td>Other</td><td>Canteen</td><td>Apr 15</td><td><span class="badge-status badge-unclaimed">Unclaimed</span></td><td><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                  <tr><td>Keys (Honda)</td><td>Amit Kumar</td><td>Keys</td><td>Hostel</td><td>Apr 14</td><td><span class="badge-status badge-matched">Matched</span></td><td><button class="btn btn-red btn-sm">Delete</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div id="admin-logs-tab" style="display:none">
+          <div class="card" style="padding:0">
+            <table>
+              <thead><tr><th>#</th><th>Admin</th><th>Action</th><th>Table Affected</th><th>Timestamp</th></tr></thead>
+              <tbody id="admin-logs-tbody">
+                <tr><td>#L001</td><td>Admin</td><td>Approved claim #C003 for Blue Water Bottle</td><td>claims</td><td>Apr 15, 5:00 PM</td></tr>
+                <tr><td>#L002</td><td>Admin</td><td>Rejected claim for AirPods — insufficient proof</td><td>claims</td><td>Apr 14, 3:20 PM</td></tr>
+                <tr><td>#L003</td><td>Admin</td><td>Deleted user account (test@test.com)</td><td>users</td><td>Apr 13, 11:00 AM</td></tr>
+                <tr><td>#L004</td><td>Admin</td><td>Deleted spam lost item report #45</td><td>lost_items</td><td>Apr 12, 9:45 AM</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-body -->
+</div><!-- /app-screen -->
+
+<!-- ══ ITEM DETAIL MODAL ═══════════════════════════════════ -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('detail-modal')">✕</button>
+    <h2 id="modal-item-name">HP Laptop (Black)</h2>
+    <p class="sub" id="modal-item-sub">Lost · Electronics · Library</p>
+    <div id="modal-item-img-wrap" style="margin-bottom:18px;display:none">
+      <img id="modal-item-img" style="width:100%;border-radius:8px;border:1px solid var(--border)"/>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+      <div><div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Color</div><div id="modal-color" style="font-size:14px">Black</div></div>
+      <div><div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Brand</div><div id="modal-brand" style="font-size:14px">HP</div></div>
+      <div><div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Date</div><div id="modal-date" style="font-size:14px">Apr 12, 2025</div></div>
+      <div><div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Status</div><div id="modal-status"><span class="badge-status badge-matched">Matched</span></div></div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Description</div>
+      <div id="modal-desc" style="font-size:14px;line-height:1.6;color:var(--ink)">Black HP Pavilion laptop with a blue sticker on the lid. The charger was also left with it. Model number on the back.</div>
+    </div>
+    <div id="modal-claim-btn-wrap" style="display:none">
+      <button class="btn btn-teal btn-full" onclick="openClaimModal()">📝 Claim This Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CLAIM MODAL ════════════════════════════════════════ -->
+<div class="modal-overlay" id="claim-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('claim-modal')">✕</button>
+    <h2>Claim Item</h2>
+    <p class="sub">Provide proof that this item belongs to you</p>
+    <div style="background:#fef9ec;border:1px solid #f0d080;border-radius:8px;padding:14px;margin-bottom:20px;font-size:13px">
+      <strong>📦 Black Wallet</strong><br>Found at Canteen · Apr 15, 2025
+    </div>
+    <div class="field">
+      <label>Proof Description *</label>
+      <textarea id="claim-proof" placeholder="Describe something unique about this item that proves it's yours. E.g. contents inside, name written, special marks, serial numbers, etc." style="min-height:120px"></textarea>
+    </div>
+    <div id="claim-alert" class="alert alert-error"></div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-teal" onclick="submitClaim()">Submit Claim</button>
+      <button class="btn btn-ghost" onclick="closeModal('claim-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="./frontend.js"></script>
+</body>
+</html>
