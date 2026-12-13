@@ -12,6 +12,10 @@ Lost and Found Portal built with `Express`, `MySQL`, `WebSocket chat`, and a sin
 - Admin panel for users, claims, and moderation
 - Notifications and real-time chat for registered users
 
+## Demo video
+
+[Watch the LOST-FOUND walkthrough](assets/demo/lost-found-walkthrough.mp4)
+
 ## Tech Stack
 
 - Frontend: HTML, CSS, JavaScript
