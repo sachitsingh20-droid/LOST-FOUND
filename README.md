@@ -91,6 +91,23 @@ The Blueprint uses Render's free web tier for a review demo. It can sleep when i
 
 The web app and database need separate services. Review current hosting and storage prices before creating paid services. Render's MySQL option is self-managed, so database upgrades and backups remain your responsibility.
 
+## Free demo deployment on Railway
+
+Railway can host the Node.js app and a MySQL service in the same project. Deploy this repository as a service, add a MySQL database service, then set these app variables using Railway references to the MySQL service named `MySQL`:
+
+```text
+NODE_ENV=production
+DB_HOST=${{MySQL.MYSQLHOST}}
+DB_PORT=${{MySQL.MYSQLPORT}}
+DB_USER=${{MySQL.MYSQLUSER}}
+DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+DB_NAME=${{MySQL.MYSQLDATABASE}}
+DB_SSL=true
+SESSION_SECRET=<a unique random value of at least 32 characters>
+```
+
+Generate a public domain for the app service after its health check passes. Free services may sleep while idle, and uploaded item photos use the app's temporary filesystem, so photos can disappear after a restart or redeploy. Keep real personal data out of the demo.
+
 ## Important Notes
 
 - `uploads/` stores uploaded item images
