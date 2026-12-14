@@ -31,7 +31,8 @@ const dbConfig = {
   password: requiredEnv("DB_PASSWORD"),
   database: requiredEnv("DB_NAME"),
   waitForConnections: true,
-  connectionLimit: 10
+  connectionLimit: 10,
+  ssl: process.env.DB_SSL === "true" ? {} : undefined
 };
 
 const sessionSecret = requiredEnv("SESSION_SECRET");
