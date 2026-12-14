@@ -2,6 +2,10 @@
 
 Lost and Found Portal built with `Express`, `MySQL`, `WebSocket chat`, and a single-page frontend.
 
+## Live Demo
+
+[Open the Lost & Found Portal](https://lost-found-portal-production-41cded9a.up.railway.app/)
+
 ## Features
 
 - User registration and login
