@@ -106,7 +106,7 @@ DB_SSL=true
 SESSION_SECRET=<a unique random value of at least 32 characters>
 ```
 
-Generate a public domain for the app service after its health check passes. Free services may sleep while idle, and uploaded item photos use the app's temporary filesystem, so photos can disappear after a restart or redeploy. Keep real personal data out of the demo.
+`DB_SSL=true` enables TLS while accepting Railway MySQL's self-signed certificate without verifying its identity. This keeps traffic encrypted but is less secure than trusting a verified certificate. Generate a public domain for the app service after its health check passes. Free services may sleep while idle, and uploaded item photos use the app's temporary filesystem, so photos can disappear after a restart or redeploy. Keep real personal data out of the demo.
 
 ## Important Notes
 
